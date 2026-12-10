@@ -48,6 +48,7 @@ export interface QuizResult {
 }
 
 export interface UserProgress {
+  studentName: string;
   completedStories: number[];
   quizResults: Record<number, QuizResult>;
   vocabCompletedStories: number[];

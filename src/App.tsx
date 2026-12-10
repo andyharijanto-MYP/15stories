@@ -11,12 +11,14 @@ import { StoryReader } from './components/StoryReader';
 import { VocabBankView } from './components/VocabBankView';
 import { ProgressView } from './components/ProgressView';
 import { MypGuideView } from './components/MypGuideView';
+import { StudentNameGate } from './components/StudentNameGate';
 
 type AppView = 'library' | 'reader' | 'vocab' | 'progress' | 'guide';
 
 const STORAGE_KEY = 'folio_fable_progress_v1';
 
 const DEFAULT_PROGRESS: UserProgress = {
+  studentName: '',
   completedStories: [],
   quizResults: {},
   vocabCompletedStories: [],
@@ -34,6 +36,8 @@ function loadProgress(): UserProgress {
     return {
       ...DEFAULT_PROGRESS,
       ...parsed,
+      studentName:
+        typeof parsed.studentName === 'string' ? parsed.studentName : '',
       preferredWpm:
         typeof parsed.preferredWpm === 'number' &&
         parsed.preferredWpm >= 80 &&
@@ -138,8 +142,24 @@ export default function App() {
   };
 
   const handleResetProgress = () => {
-    setProgress(DEFAULT_PROGRESS);
+    setProgress((prev) => ({
+      ...DEFAULT_PROGRESS,
+      studentName: prev.studentName,
+    }));
   };
+
+  const handleSetStudentName = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setProgress((prev) => ({
+      ...prev,
+      studentName: trimmed,
+    }));
+  };
+
+  if (!progress.studentName.trim()) {
+    return <StudentNameGate onSubmitName={handleSetStudentName} />;
+  }
 
   const ctaStoryId = progress.lastStoryId || 1;
 
@@ -309,6 +329,7 @@ export default function App() {
             progress={progress}
             onOpenStory={handleOpenStory}
             onResetProgress={handleResetProgress}
+            onUpdateStudentName={handleSetStudentName}
           />
         )}
 

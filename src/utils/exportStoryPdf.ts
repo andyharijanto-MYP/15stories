@@ -129,6 +129,8 @@ export async function exportStoryAsPdf(
   let y = topMargin;
   let pageNum = 1;
 
+  const studentLabel = progress.studentName.trim() || 'Student';
+
   const drawPageChrome = (isFirstPage: boolean) => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
@@ -138,6 +140,12 @@ export async function exportStoryAsPdf(
         sanitizePdfText(`Folio & Fable  |  Story ${story.number}: ${story.title}`),
         marginX,
         12
+      );
+      doc.text(
+        sanitizePdfText(`Student: ${studentLabel}`),
+        pageWidth - marginX,
+        12,
+        { align: 'right' }
       );
       doc.setDrawColor(226, 232, 240);
       doc.line(marginX, 14.5, pageWidth - marginX, 14.5);
@@ -149,7 +157,9 @@ export async function exportStoryAsPdf(
       { align: 'right' }
     );
     doc.text(
-      sanitizePdfText(`MYP Language Acquisition (${story.mypPhase} - CEFR ${story.cefrLevel})`),
+      sanitizePdfText(
+        `Student: ${studentLabel}  |  MYP Language Acquisition (${story.mypPhase} - CEFR ${story.cefrLevel})`
+      ),
       marginX,
       pageHeight - 10
     );
@@ -272,6 +282,12 @@ export async function exportStoryAsPdf(
   doc.setFontSize(9);
   doc.setTextColor(15, 23, 42);
   doc.text('STORY PROGRESS SNAPSHOT', marginX + 4, y + 6);
+  doc.text(
+    sanitizePdfText(`Student: ${studentLabel}`),
+    marginX + contentWidth - 4,
+    y + 6,
+    { align: 'right' }
+  );
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -562,14 +578,25 @@ export async function exportStoryAsPdf(
       afterSpacing: 1.5,
     }
   );
-  writeWrappedText(`Exported on ${exportDate} from Folio & Fable`, {
-    font: 'helvetica',
-    style: 'italic',
-    size: 8.5,
-    lineHeight: 4.2,
-    color: [100, 116, 139],
-    afterSpacing: 0,
-  });
+  writeWrappedText(
+    `Student: ${studentLabel}  |  Exported on ${exportDate} from Folio & Fable`,
+    {
+      font: 'helvetica',
+      style: 'italic',
+      size: 8.5,
+      lineHeight: 4.2,
+      color: [100, 116, 139],
+      afterSpacing: 0,
+    }
+  );
 
-  doc.save(`folio-fable-story-${story.number}-${story.slug}.pdf`);
+  const safeNameSlug = studentLabel
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const filename = safeNameSlug
+    ? `folio-fable-story-${story.number}-${story.slug}-${safeNameSlug}.pdf`
+    : `folio-fable-story-${story.number}-${story.slug}.pdf`;
+
+  doc.save(filename);
 }

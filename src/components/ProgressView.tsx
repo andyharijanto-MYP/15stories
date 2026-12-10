@@ -8,6 +8,7 @@ interface ProgressViewProps {
   progress: UserProgress;
   onOpenStory: (storyId: number) => void;
   onResetProgress: () => void;
+  onUpdateStudentName: (name: string) => void;
 }
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
@@ -15,9 +16,12 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   progress,
   onOpenStory,
   onResetProgress,
+  onUpdateStudentName,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportingId, setExportingId] = useState<number | null>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(progress.studentName);
 
   const completedCount = progress.completedStories.length;
   const quizCount = Object.keys(progress.quizResults).length;
@@ -31,8 +35,59 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="text-xs font-medium text-slate-500">
-            Student Portfolio · MYP Phase 1–2
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+            <span>Student Portfolio · MYP Phase 1–2</span>
+            <span aria-hidden="true">·</span>
+            {!editingName ? (
+              <>
+                <span className="text-slate-800 font-semibold">
+                  {progress.studentName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftName(progress.studentName);
+                    setEditingName(true);
+                  }}
+                  className="text-blue-700 hover:underline cursor-pointer"
+                >
+                  Edit Name
+                </button>
+              </>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (draftName.trim().length >= 2) {
+                    onUpdateStudentName(draftName.trim());
+                    setEditingName(false);
+                  }
+                }}
+                className="inline-flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  aria-label="Edit student name"
+                  className="px-2 py-1 rounded border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
+                />
+                <button
+                  type="submit"
+                  disabled={draftName.trim().length < 2}
+                  className="px-2.5 py-1 rounded bg-blue-700 text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingName(false)}
+                  className="px-2 py-1 rounded border border-slate-200 bg-white text-xs text-slate-600 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900">
             Reading & Learning Progress

@@ -278,6 +278,10 @@ export default function App() {
           <StoryReader
             story={activeStory}
             totalStories={STORIES.length}
+            totalVocabCount={STORIES.reduce(
+              (sum, s) => sum + s.vocabulary.length,
+              0
+            )}
             progress={progress}
             onBackToLibrary={() => setView('library')}
             onSelectStory={handleOpenStory}

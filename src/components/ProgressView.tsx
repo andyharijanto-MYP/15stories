@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileDown, RotateCcw } from 'lucide-react';
 import { Story, UserProgress } from '../types/story';
+import { exportStoryAsPdf } from '../utils/exportStoryPdf';
 
 interface ProgressViewProps {
   stories: Story[];
@@ -16,10 +17,15 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [exportingId, setExportingId] = useState<number | null>(null);
 
   const completedCount = progress.completedStories.length;
   const quizCount = Object.keys(progress.quizResults).length;
   const vocabTaskCount = progress.vocabCompletedStories.length;
+  const totalVocabCount = stories.reduce(
+    (sum, s) => sum + s.vocabulary.length,
+    0
+  );
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
@@ -155,14 +161,40 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => onOpenStory(story.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 cursor-pointer"
-                      >
-                        <span>Open</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={exportingId === story.id}
+                          onClick={async () => {
+                            setExportingId(story.id);
+                            try {
+                              await exportStoryAsPdf(
+                                story,
+                                progress,
+                                stories.length,
+                                totalVocabCount
+                              );
+                            } finally {
+                              setExportingId(null);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer disabled:opacity-50"
+                          title={`Save ${story.title} as PDF`}
+                        >
+                          <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>
+                            {exportingId === story.id ? 'Saving...' : 'Save PDF'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenStory(story.id)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 cursor-pointer"
+                        >
+                          <span>Open</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

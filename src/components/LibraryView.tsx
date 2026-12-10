@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileDown, Search } from 'lucide-react';
 import { Story, UserProgress } from '../types/story';
 import { StoryIllustration } from './StoryIllustration';
+import { exportStoryAsPdf } from '../utils/exportStoryPdf';
 
 interface LibraryViewProps {
   stories: Story[];
@@ -20,6 +21,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 }) => {
   const [filter, setFilter] = useState<FilterTab>('all');
   const [query, setQuery] = useState('');
+  const [exportingId, setExportingId] = useState<number | null>(null);
 
   const filteredStories = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -318,14 +320,42 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onOpenStory(story.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <span>Read</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <button
+                          type="button"
+                          disabled={exportingId === story.id}
+                          onClick={async (e) => {
+                            const cardEl = e.currentTarget.closest('article');
+                            setExportingId(story.id);
+                            try {
+                              await exportStoryAsPdf(
+                                story,
+                                progress,
+                                stories.length,
+                                totalVocabCount,
+                                cardEl
+                              );
+                            } finally {
+                              setExportingId(null);
+                            }
+                          }}
+                          aria-label={`Save ${story.title} as PDF`}
+                          title="Save as PDF (Story, Quiz, Vocab & Progress)"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                        >
+                          <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{exportingId === story.id ? 'Saving...' : 'PDF'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onOpenStory(story.id)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <span>Read</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>

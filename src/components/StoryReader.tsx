@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
+  FileDown,
   Volume2,
   X,
 } from 'lucide-react';
@@ -14,10 +15,12 @@ import { AudioPlayerBar } from './AudioPlayerBar';
 import { ComprehensionPanel } from './ComprehensionPanel';
 import { VocabDiscoveryPanel } from './VocabDiscoveryPanel';
 import { speakSingleWord, useSpeechNarration } from '../hooks/useSpeechNarration';
+import { exportStoryAsPdf } from '../utils/exportStoryPdf';
 
 interface StoryReaderProps {
   story: Story;
   totalStories: number;
+  totalVocabCount: number;
   progress: UserProgress;
   onBackToLibrary: () => void;
   onSelectStory: (storyId: number) => void;
@@ -34,6 +37,7 @@ type ReaderTab = 'story' | 'comprehension' | 'vocabulary';
 export const StoryReader: React.FC<StoryReaderProps> = ({
   story,
   totalStories,
+  totalVocabCount,
   progress,
   onBackToLibrary,
   onSelectStory,
@@ -47,6 +51,8 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
   const [activeTab, setActiveTab] = useState<ReaderTab>('story');
   const [textSize, setTextSize] = useState<'standard' | 'large'>('standard');
   const [selectedVocab, setSelectedVocab] = useState<VocabItem | null>(null);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const illustrationRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveTab('story');
@@ -206,24 +212,49 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
               Theme: <span className="font-medium text-slate-700">{story.theme}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onToggleCompleteStory(story.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-                isStoryCompleted
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              <span>
-                {isStoryCompleted ? 'Marked as Read' : 'Mark Story Read'}
-              </span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={isExportingPdf}
+                onClick={async () => {
+                  setIsExportingPdf(true);
+                  try {
+                    await exportStoryAsPdf(
+                      story,
+                      progress,
+                      totalStories,
+                      totalVocabCount,
+                      illustrationRef.current
+                    );
+                  } finally {
+                    setIsExportingPdf(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                <FileDown className="w-4 h-4 text-blue-700" aria-hidden="true" />
+                <span>{isExportingPdf ? 'Saving PDF...' : 'Save as PDF'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleCompleteStory(story.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isStoryCompleted
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {isStoryCompleted ? 'Marked as Read' : 'Mark Story Read'}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="lg:col-span-6 flex flex-col">
+        <div ref={illustrationRef} className="lg:col-span-6 flex flex-col">
           <StoryIllustration
             story={story}
             className="rounded-xl w-full lg:h-full"

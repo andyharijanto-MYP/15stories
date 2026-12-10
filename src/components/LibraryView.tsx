@@ -9,6 +9,7 @@ interface LibraryViewProps {
   progress: UserProgress;
   onOpenStory: (storyId: number) => void;
   onOpenVocabBank: () => void;
+  onChangeName: () => void;
 }
 
 type FilterTab = 'all' | 'phase1' | 'phase2' | 'completed' | 'unread';
@@ -18,6 +19,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   progress,
   onOpenStory,
   onOpenVocabBank,
+  onChangeName,
 }) => {
   const [filter, setFilter] = useState<FilterTab>('all');
   const [query, setQuery] = useState('');
@@ -74,8 +76,21 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6 bg-white border border-slate-200 rounded-xl p-6 sm:p-10">
           <div className="space-y-4">
-            <div className="text-xs font-medium text-slate-500">
-              MYP Language Acquisition · Phase 1–2 · CEFR A2–B1
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
+              <span>MYP Language Acquisition · Phase 1–2 · CEFR A2–B1</span>
+              <span className="inline-flex items-center gap-2">
+                <span>
+                  Reader: <strong className="text-slate-800">{progress.studentName}</strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={onChangeName}
+                  className="text-blue-700 hover:underline cursor-pointer"
+                >
+                  Change Name
+                </button>
+              </span>
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-[1.12]">
               Fifteen Classic English Stories for Guided Reading

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, FileDown, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, FileDown, RotateCcw } from 'lucide-react';
 import { Story, UserProgress } from '../types/story';
 import { exportStoryAsPdf } from '../utils/exportStoryPdf';
 
@@ -9,6 +9,7 @@ interface ProgressViewProps {
   onOpenStory: (storyId: number) => void;
   onResetProgress: () => void;
   onUpdateStudentName: (name: string) => void;
+  onReturnToFirstPage: () => void;
 }
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
@@ -17,6 +18,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   onOpenStory,
   onResetProgress,
   onUpdateStudentName,
+  onReturnToFirstPage,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportingId, setExportingId] = useState<number | null>(null);
@@ -100,7 +102,16 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onReturnToFirstPage}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Return to First Page</span>
+          </button>
+
           {!confirmReset ? (
             <button
               type="button"

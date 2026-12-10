@@ -45,6 +45,7 @@ export default function App() {
   const [view, setView] = useState<AppView>('library');
   const [activeStoryId, setActiveStoryId] = useState<number>(1);
   const [progress, setProgress] = useState<UserProgress>(createFreshProgress);
+  const [showNamePage, setShowNamePage] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -158,8 +159,28 @@ export default function App() {
     }));
   };
 
-  if (!progress.studentName.trim()) {
-    return <StudentNameGate onSubmitName={handleSetStudentName} />;
+  if (!progress.studentName.trim() || showNamePage) {
+    return (
+      <StudentNameGate
+        initialName={progress.studentName}
+        onSubmitName={(name) => {
+          handleSetStudentName(name);
+          setShowNamePage(false);
+        }}
+        onCancel={
+          progress.studentName.trim() ? () => setShowNamePage(false) : undefined
+        }
+        onStartFresh={
+          progress.studentName.trim()
+            ? () => {
+                setProgress(createFreshProgress());
+                setView('library');
+                setShowNamePage(true);
+              }
+            : undefined
+        }
+      />
+    );
   }
 
   const ctaStoryId = progress.lastStoryId || 1;
@@ -227,6 +248,13 @@ export default function App() {
             >
               MYP Guide
             </button>
+            <button
+              type="button"
+              onClick={() => setShowNamePage(true)}
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Change Name
+            </button>
           </nav>
 
           {/* Zone 3: 1 primary action */}
@@ -282,6 +310,13 @@ export default function App() {
           >
             MYP Guide
           </button>
+          <button
+            type="button"
+            onClick={() => setShowNamePage(true)}
+            className="px-2 py-1 whitespace-nowrap shrink-0"
+          >
+            Change Name
+          </button>
         </nav>
       </header>
 
@@ -292,6 +327,7 @@ export default function App() {
             progress={progress}
             onOpenStory={handleOpenStory}
             onOpenVocabBank={() => setView('vocab')}
+            onChangeName={() => setShowNamePage(true)}
           />
         )}
 
@@ -332,6 +368,7 @@ export default function App() {
             onOpenStory={handleOpenStory}
             onResetProgress={handleResetProgress}
             onUpdateStudentName={handleSetStudentName}
+            onReturnToFirstPage={() => setShowNamePage(true)}
           />
         )}
 
@@ -366,6 +403,13 @@ export default function App() {
               className="hover:text-slate-900 cursor-pointer"
             >
               MYP Guide
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowNamePage(true)}
+              className="hover:text-slate-900 cursor-pointer"
+            >
+              First Page / Change Name
             </button>
           </div>
         </div>

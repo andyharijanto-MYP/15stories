@@ -9,11 +9,18 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { QuizResult, Story, UserProgress, VocabItem } from '../types/story';
+import {
+  QuizResult,
+  RewriteSubmission,
+  Story,
+  UserProgress,
+  VocabItem,
+} from '../types/story';
 import { StoryIllustration } from './StoryIllustration';
 import { AudioPlayerBar } from './AudioPlayerBar';
 import { ComprehensionPanel } from './ComprehensionPanel';
 import { VocabDiscoveryPanel } from './VocabDiscoveryPanel';
+import { StoryRewritePanel } from './StoryRewritePanel';
 import { speakSingleWord, useSpeechNarration } from '../hooks/useSpeechNarration';
 import { exportStoryAsPdf } from '../utils/exportStoryPdf';
 
@@ -30,9 +37,10 @@ interface StoryReaderProps {
   onToggleSaveWord: (word: string) => void;
   onDiscoverWords: (words: string[]) => void;
   onCompleteVocabTask: (storyId: number) => void;
+  onSaveRewrite: (storyId: number, submission: RewriteSubmission) => void;
 }
 
-type ReaderTab = 'story' | 'comprehension' | 'vocabulary';
+type ReaderTab = 'story' | 'comprehension' | 'vocabulary' | 'rewrite';
 
 export const StoryReader: React.FC<StoryReaderProps> = ({
   story,
@@ -47,6 +55,7 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
   onToggleSaveWord,
   onDiscoverWords,
   onCompleteVocabTask,
+  onSaveRewrite,
 }) => {
   const [activeTab, setActiveTab] = useState<ReaderTab>('story');
   const [textSize, setTextSize] = useState<'standard' | 'large'>('standard');
@@ -82,6 +91,7 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
   const isStoryCompleted = progress.completedStories.includes(story.id);
   const quizResult = progress.quizResults[story.id];
   const vocabDone = progress.vocabCompletedStories.includes(story.id);
+  const rewriteSubmission = progress.storyRewrites[story.id];
 
   const handleInspectVocab = (item: VocabItem) => {
     setSelectedVocab(item);
@@ -341,6 +351,22 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
               <span className="ml-1.5 text-xs text-emerald-700">✓</span>
             )}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'rewrite'}
+            onClick={() => setActiveTab('rewrite')}
+            className={`px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              activeTab === 'rewrite'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            04. Story Rewrite
+            {rewriteSubmission?.submitted && (
+              <span className="ml-1.5 text-xs text-emerald-700">✓</span>
+            )}
+          </button>
         </div>
 
         {activeTab === 'story' && (
@@ -590,6 +616,28 @@ export const StoryReader: React.FC<StoryReaderProps> = ({
           onToggleSaveWord={onToggleSaveWord}
           onDiscoverWords={onDiscoverWords}
           onCompleteVocabTask={onCompleteVocabTask}
+          onGoToRewrite={() => {
+            setActiveTab('rewrite');
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+          }}
+        />
+      )}
+
+      {/* Tab 4: Story Rewrite (150-200 Words) */}
+      {activeTab === 'rewrite' && (
+        <StoryRewritePanel
+          story={story}
+          savedRewrite={rewriteSubmission}
+          onSaveRewrite={onSaveRewrite}
+          onExportPdf={() =>
+            exportStoryAsPdf(
+              story,
+              progress,
+              totalStories,
+              totalVocabCount,
+              illustrationRef.current
+            )
+          }
         />
       )}
     </div>

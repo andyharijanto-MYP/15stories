@@ -266,6 +266,7 @@ export async function exportStoryAsPdf(
   const isRead = progress.completedStories.includes(story.id);
   const quizResult = progress.quizResults[story.id];
   const vocabDone = progress.vocabCompletedStories.includes(story.id);
+  const rewrite = progress.storyRewrites?.[story.id];
   const storyWordsDiscovered = story.vocabulary.filter((v) =>
     progress.discoveredWords.includes(v.word)
   ).length;
@@ -273,10 +274,10 @@ export async function exportStoryAsPdf(
     progress.savedWords.includes(v.word)
   ).length;
 
-  ensureSpace(26);
+  ensureSpace(31);
   doc.setFillColor(248, 250, 252);
   doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(marginX, y, contentWidth, 22, 2, 2, 'FD');
+  doc.roundedRect(marginX, y, contentWidth, 27, 2, 2, 'FD');
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
@@ -297,6 +298,12 @@ export async function exportStoryAsPdf(
         (quizResult.score / quizResult.total) * 100
       )}%)`
     : 'Not attempted yet';
+  const rewriteLabel = rewrite?.submitted
+    ? `Submitted (${rewrite.wordCount} words)`
+    : rewrite && rewrite.wordCount > 0
+      ? `Draft (${rewrite.wordCount} words)`
+      : 'Pending';
+
   doc.text(
     sanitizePdfText(`Reading Status: ${isRead ? 'Completed' : 'In Progress'}`),
     marginX + 4,
@@ -319,8 +326,13 @@ export async function exportStoryAsPdf(
     marginX + 120,
     y + 17.5
   );
+  doc.text(
+    sanitizePdfText(`Story Rewrite (150-200 words): ${rewriteLabel}`),
+    marginX + 4,
+    y + 23
+  );
 
-  y += 27;
+  y += 32;
 
   // Embedded Illustration (if available)
   const imageAsset = await loadImageAsDataUrl(story, illustrationElement);
@@ -538,9 +550,48 @@ export async function exportStoryAsPdf(
     );
   });
 
-  // 4. Overall Learner Portfolio Progress
-  drawSectionHeading('04. Overall Learning Portfolio Progress');
+  // 4. Story Rewrite Task (150-200 Words)
+  drawSectionHeading('04. Story Rewrite in Your Own Words (150-200 Words)');
+  if (rewrite && rewrite.text.trim().length > 0) {
+    writeWrappedText(
+      `Status: ${rewrite.submitted ? 'Submitted' : 'Draft'}  |  Word Count: ${rewrite.wordCount} words (Target: 150-200 words)`,
+      {
+        font: 'helvetica',
+        style: 'normal',
+        size: 9.5,
+        lineHeight: 4.5,
+        color: [71, 85, 105],
+        afterSpacing: 3,
+      }
+    );
+    writeWrappedText(rewrite.text, {
+      font: 'times',
+      style: 'normal',
+      size: 11,
+      lineHeight: 5.6,
+      color: [15, 23, 42],
+      afterSpacing: 5,
+    });
+  } else {
+    writeWrappedText(
+      `Task Prompt: Retell "${story.title}" using your own English sentences in 150-200 words. Status: Not completed yet.`,
+      {
+        font: 'helvetica',
+        style: 'italic',
+        size: 9.5,
+        lineHeight: 4.6,
+        color: [100, 116, 139],
+        afterSpacing: 5,
+      }
+    );
+  }
+
+  // 5. Overall Learner Portfolio Progress
+  drawSectionHeading('05. Overall Learning Portfolio Progress');
   const allQuizzes = Object.values(progress.quizResults);
+  const rewritesSubmittedCount = Object.values(
+    progress.storyRewrites || {}
+  ).filter((r) => r.submitted).length;
   const overallAvg =
     allQuizzes.length > 0
       ? `${Math.round(
@@ -568,7 +619,18 @@ export async function exportStoryAsPdf(
     }
   );
   writeWrappedText(
-    `Vocab Tasks Completed: ${progress.vocabCompletedStories.length} / ${totalStories}   |   Total Words Discovered: ${progress.discoveredWords.length} / ${totalVocabCount}   |   Saved Words: ${progress.savedWords.length}`,
+    `Vocab Tasks Completed: ${progress.vocabCompletedStories.length} / ${totalStories}   |   Story Rewrites Submitted: ${rewritesSubmittedCount} / ${totalStories}`,
+    {
+      font: 'helvetica',
+      style: 'normal',
+      size: 9.5,
+      lineHeight: 4.8,
+      color: [30, 41, 59],
+      afterSpacing: 1.5,
+    }
+  );
+  writeWrappedText(
+    `Total Words Discovered: ${progress.discoveredWords.length} / ${totalVocabCount}   |   Saved Words: ${progress.savedWords.length}`,
     {
       font: 'helvetica',
       style: 'normal',

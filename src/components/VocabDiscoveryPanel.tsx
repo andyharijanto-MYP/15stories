@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
@@ -19,6 +20,7 @@ interface VocabDiscoveryPanelProps {
   onToggleSaveWord: (word: string) => void;
   onDiscoverWords: (words: string[]) => void;
   onCompleteVocabTask: (storyId: number) => void;
+  onGoToRewrite?: () => void;
 }
 
 export const VocabDiscoveryPanel: React.FC<VocabDiscoveryPanelProps> = ({
@@ -28,6 +30,7 @@ export const VocabDiscoveryPanel: React.FC<VocabDiscoveryPanelProps> = ({
   onToggleSaveWord,
   onDiscoverWords,
   onCompleteVocabTask,
+  onGoToRewrite,
 }) => {
   // Deterministic shuffle of definitions per story so order differs from word bank
   const shuffledDefinitions = useMemo(() => {
@@ -468,7 +471,7 @@ export const VocabDiscoveryPanel: React.FC<VocabDiscoveryPanelProps> = ({
             </button>
           )}
 
-          <div className="ml-auto">
+          <div className="ml-auto flex flex-wrap items-center gap-3">
             <button
               type="button"
               disabled={!allClozeFilled || clozeChecked}
@@ -481,6 +484,17 @@ export const VocabDiscoveryPanel: React.FC<VocabDiscoveryPanelProps> = ({
             >
               {clozeChecked ? 'Sentences Checked' : 'Check Sentences'}
             </button>
+
+            {onGoToRewrite && (
+              <button
+                type="button"
+                onClick={onGoToRewrite}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors cursor-pointer"
+              >
+                <span>Next: Story Rewrite (150–200 Words)</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       </div>

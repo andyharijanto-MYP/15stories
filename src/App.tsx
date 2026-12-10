@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { STORIES } from './data/stories';
-import { QuizResult, UserProgress } from './types/story';
+import { QuizResult, RewriteSubmission, UserProgress } from './types/story';
 import { LibraryView } from './components/LibraryView';
 import { StoryReader } from './components/StoryReader';
 import { VocabBankView } from './components/VocabBankView';
@@ -22,6 +22,7 @@ const DEFAULT_PROGRESS: UserProgress = {
   completedStories: [],
   quizResults: {},
   vocabCompletedStories: [],
+  storyRewrites: {},
   discoveredWords: [],
   savedWords: [],
   lastStoryId: null,
@@ -38,6 +39,10 @@ function loadProgress(): UserProgress {
       ...parsed,
       studentName:
         typeof parsed.studentName === 'string' ? parsed.studentName : '',
+      storyRewrites:
+        parsed.storyRewrites && typeof parsed.storyRewrites === 'object'
+          ? parsed.storyRewrites
+          : {},
       preferredWpm:
         typeof parsed.preferredWpm === 'number' &&
         parsed.preferredWpm >= 80 &&
@@ -138,6 +143,16 @@ export default function App() {
       vocabCompletedStories: prev.vocabCompletedStories.includes(storyId)
         ? prev.vocabCompletedStories
         : [...prev.vocabCompletedStories, storyId],
+    }));
+  };
+
+  const handleSaveRewrite = (storyId: number, submission: RewriteSubmission) => {
+    setProgress((prev) => ({
+      ...prev,
+      storyRewrites: {
+        ...prev.storyRewrites,
+        [storyId]: submission,
+      },
     }));
   };
 
@@ -311,6 +326,7 @@ export default function App() {
             onToggleSaveWord={handleToggleSaveWord}
             onDiscoverWords={handleDiscoverWords}
             onCompleteVocabTask={handleCompleteVocabTask}
+            onSaveRewrite={handleSaveRewrite}
           />
         )}
 

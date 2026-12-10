@@ -26,6 +26,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   const completedCount = progress.completedStories.length;
   const quizCount = Object.keys(progress.quizResults).length;
   const vocabTaskCount = progress.vocabCompletedStories.length;
+  const rewriteSubmittedCount = Object.values(
+    progress.storyRewrites || {}
+  ).filter((r) => r.submitted).length;
   const totalVocabCount = stories.reduce(
     (sum, s) => sum + s.vocabulary.length,
     0
@@ -132,7 +135,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       </div>
 
       {/* Overview Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="text-xs text-slate-500">Stories Read</div>
           <div className="mt-1 text-2xl font-semibold font-mono tabular-nums text-slate-900">
@@ -151,6 +154,12 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             {vocabTaskCount} / {stories.length}
           </div>
         </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="text-xs text-slate-500">Rewrites Submitted</div>
+          <div className="mt-1 text-2xl font-semibold font-mono tabular-nums text-slate-900">
+            {rewriteSubmittedCount} / {stories.length}
+          </div>
+        </div>
       </div>
 
       {/* 15-Story Table */}
@@ -165,6 +174,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 <th className="py-3 px-4">Reading</th>
                 <th className="py-3 px-4">Comprehension</th>
                 <th className="py-3 px-4">Vocab Task</th>
+                <th className="py-3 px-4">Rewrite (150–200w)</th>
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
@@ -175,6 +185,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 const vocabDone = progress.vocabCompletedStories.includes(
                   story.id
                 );
+                const rewrite = progress.storyRewrites?.[story.id];
 
                 return (
                   <tr key={story.id} className="hover:bg-slate-50/70">
@@ -210,6 +221,19 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       {vocabDone ? (
                         <span className="font-medium text-emerald-700">
                           Completed
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">Pending</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 text-xs whitespace-nowrap">
+                      {rewrite?.submitted ? (
+                        <span className="font-medium text-emerald-700">
+                          Submitted ({rewrite.wordCount}w)
+                        </span>
+                      ) : rewrite && rewrite.wordCount > 0 ? (
+                        <span className="text-amber-700">
+                          Draft ({rewrite.wordCount}w)
                         </span>
                       ) : (
                         <span className="text-slate-400">Pending</span>

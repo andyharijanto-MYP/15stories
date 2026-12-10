@@ -47,11 +47,19 @@ export interface QuizResult {
   answers: Record<string, number>;
 }
 
+export interface RewriteSubmission {
+  text: string;
+  wordCount: number;
+  submitted: boolean;
+  updatedAt: string;
+}
+
 export interface UserProgress {
   studentName: string;
   completedStories: number[];
   quizResults: Record<number, QuizResult>;
   vocabCompletedStories: number[];
+  storyRewrites: Record<number, RewriteSubmission>;
   discoveredWords: string[];
   savedWords: string[];
   lastStoryId: number | null;

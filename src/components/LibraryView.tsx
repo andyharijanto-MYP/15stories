@@ -244,6 +244,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               const vocabDone = progress.vocabCompletedStories.includes(
                 story.id
               );
+              const rewriteDone = Boolean(
+                progress.storyRewrites?.[story.id]?.submitted
+              );
 
               return (
                 <article
@@ -316,6 +319,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                           <>
                             <span aria-hidden="true">·</span>
                             <span className="text-slate-700">Vocab Done</span>
+                          </>
+                        )}
+                        {rewriteDone && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-slate-700">Rewrite Done</span>
                           </>
                         )}
                       </div>

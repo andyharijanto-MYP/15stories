@@ -29,44 +29,30 @@ const DEFAULT_PROGRESS: UserProgress = {
   preferredWpm: 115,
 };
 
-function loadProgress(): UserProgress {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PROGRESS;
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    return {
-      ...DEFAULT_PROGRESS,
-      ...parsed,
-      studentName:
-        typeof parsed.studentName === 'string' ? parsed.studentName : '',
-      storyRewrites:
-        parsed.storyRewrites && typeof parsed.storyRewrites === 'object'
-          ? parsed.storyRewrites
-          : {},
-      preferredWpm:
-        typeof parsed.preferredWpm === 'number' &&
-        parsed.preferredWpm >= 80 &&
-        parsed.preferredWpm <= 190
-          ? parsed.preferredWpm
-          : 115,
-    };
-  } catch {
-    return DEFAULT_PROGRESS;
-  }
+function createFreshProgress(): UserProgress {
+  return {
+    ...DEFAULT_PROGRESS,
+    completedStories: [],
+    quizResults: {},
+    vocabCompletedStories: [],
+    storyRewrites: {},
+    discoveredWords: [],
+    savedWords: [],
+  };
 }
 
 export default function App() {
   const [view, setView] = useState<AppView>('library');
   const [activeStoryId, setActiveStoryId] = useState<number>(1);
-  const [progress, setProgress] = useState<UserProgress>(loadProgress);
+  const [progress, setProgress] = useState<UserProgress>(createFreshProgress);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage access errors
     }
-  }, [progress]);
+  }, []);
 
   const activeStory =
     STORIES.find((s) => s.id === activeStoryId) || STORIES[0];
